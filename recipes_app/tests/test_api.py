@@ -51,3 +51,32 @@ class RecipeAPITestCaseUnhappy(APITestCase):
         url = reverse("recipes-detail", kwargs={"pk": self.recipe.id})
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+# !!! Zusatz: Zum testen des N+1 Problems !!!
+class RecipeTest(APITestCase):
+
+    def setUp(self):
+        self.user = User.objects.create(username="test", password="test")
+
+        self.recipes = []
+
+        for i in range(5):
+            recipe = Recipe.objects.create(
+                title=f"test{i}", description=f"testDesc{i}", author=self.user
+            )
+            self.recipes.append(recipe)
+
+    def test_recipe_queries_all(self):
+        with self.assertNumQueries(6):
+            recipes = list(Recipe.objects.all())
+
+            for recipe in recipes:
+                print(recipe.author.username)
+
+    def test_recipe_queries_related(self):
+        with self.assertNumQueries(1):
+            recipes = list(Recipe.objects.select_related("author"))
+
+            for recipe in recipes:
+                print(recipe.author.username)

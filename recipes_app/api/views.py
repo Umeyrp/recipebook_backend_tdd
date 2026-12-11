@@ -4,5 +4,5 @@ from .serializers import RecipeSerializer
 
 
 class RecipeViewSet(viewsets.ModelViewSet):
-    queryset = Recipe.objects.all()
+    queryset = Recipe.objects.select_related("author")
     serializer_class = RecipeSerializer
